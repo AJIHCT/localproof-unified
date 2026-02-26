@@ -4,6 +4,23 @@ const { authenticateCustomer, authenticateAdmin } = require('../middleware/auth'
 
 const router = express.Router();
 
+// Admin list — all posts including inactive
+router.get('/business/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('posts')
+      .select('*')
+      .eq('business_id', req.params.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    res.json(data);
+  } catch (err) {
+    console.error('Admin posts error:', err);
+    res.status(500).json({ error: 'Failed to fetch posts' });
+  }
+});
+
 // Get feed for business (customer)
 router.get('/:businessId', authenticateCustomer, async (req, res) => {
   try {

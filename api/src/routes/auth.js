@@ -104,7 +104,7 @@ router.get('/me', authenticate, async (req, res) => {
     const table = req.user.role === 'customer' ? 'users' : 'admins';
     const { data, error } = await supabase
       .from(table)
-      .select('id, email, name, created_at')
+      .select(req.user.role === 'customer' ? 'id, email, name, created_at' : 'id, email, name, business_id, created_at')
       .eq('id', req.user.id)
       .single();
 

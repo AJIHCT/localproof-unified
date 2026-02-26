@@ -10,6 +10,23 @@ function generateCode() {
   return `LP-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 }
 
+// Admin list — all rewards including inactive
+router.get('/business/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('rewards')
+      .select('*')
+      .eq('business_id', req.params.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    res.json(data);
+  } catch (err) {
+    console.error('Admin rewards error:', err);
+    res.status(500).json({ error: 'Failed to fetch rewards' });
+  }
+});
+
 // Available rewards for a business
 router.get('/:businessId', authenticateCustomer, async (req, res) => {
   try {
